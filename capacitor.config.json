@@ -1,0 +1,8 @@
+{
+  "appId": "fr.ludoshift.app",
+  "appName": "Mizou Ludo",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ebe3d3"
+  }
+}

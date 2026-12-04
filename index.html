@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Mizou Ludo</title>
+  <meta name="description" content="Mizou Ludo : plateau classique, pions et dé 3D, modes rapides et stratégiques." />
+  <meta name="theme-color" content="#ebe3d3" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Diagnostique : capture les erreurs dès le début de page.
+    window.__errs = [];
+    window.addEventListener('error', (e) => window.__errs.push(String(e.message || e.filename)));
+    window.addEventListener('unhandledrejection', (e) => window.__errs.push('rej:' + String(e.reason)));
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Scène 3D unifiée (plateau aérien, pions 3D, dé 3D) -->
+  <canvas id="scene" aria-label="Plateau de Ludo"></canvas>
+
+  <!-- Textes flottants (score, énergie…) -->
+  <div id="floats" aria-hidden="true"></div>
+
+  <!-- ==================== MENU ==================== -->
+  <section id="screen-menu" class="screen visible">
+    <div class="menu-top">
+      <div class="menu-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="logo">
+        <span class="logo-ludo">MIZOU</span>
+        <span class="logo-shift">LUDO</span>
+      </div>
+      <p class="tagline">Un jeu de plateau, plein de rebondissements.</p>
+    </div>
+
+    <div class="menu-spacer" aria-hidden="true"></div>
+
+    <div class="menu-dock">
+      <p class="menu-kicker">CHOISISSEZ VOTRE PARTIE</p>
+      <div class="menu-modes" id="menu-modes" aria-label="Accès rapide au mode">
+        <button class="mchip active" data-mode="classic"><span class="mode-glyph">C</span>Classique</button>
+        <button class="mchip" data-mode="shift"><span class="mode-glyph">S</span>Shift</button>
+        <button class="mchip" data-mode="rush"><span class="mode-glyph">R</span>Rush</button>
+        <button class="mchip" data-mode="duo"><span class="mode-glyph">2×2</span>Duo</button>
+        <button class="mchip" data-mode="sprint"><span class="mode-glyph">2</span>Sprint</button>
+        <button class="mchip" data-mode="tactics"><span class="mode-glyph">T</span>Tactique</button>
+      </div>
+
+      <button id="btn-play" class="btn btn-primary btn-xl btn-3d">
+        <span class="play-ico">→</span>
+        <span>Jouer maintenant</span>
+      </button>
+
+      <div class="menu-row">
+        <button id="btn-rules-menu" class="btn btn-glass">Règles</button>
+        <button id="btn-stats-menu" class="btn btn-glass">Statistiques</button>
+      </div>
+
+      <div class="menu-toolbar">
+        <button id="btn-menu-sound" class="menu-sound" type="button" aria-label="Activer ou couper les sons" aria-pressed="true">Son activé</button>
+        <button id="btn-update-menu" class="menu-sound" type="button" aria-label="Vérifier les mises à jour">MAJ</button>
+        <div class="skin-pills" id="menu-skins" aria-label="Thème visuel">
+          <button data-skin="classic" class="skin-dot active" title="Classique"></button>
+          <button data-skin="wood" class="skin-dot" title="Bois classique"></button>
+          <button data-skin="midnight" class="skin-dot" title="Minuit"></button>
+          <button data-skin="mint" class="skin-dot" title="Menthe"></button>
+        </div>
+        <span class="philosophy">MIZOU LUDO</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONFIGURATION ==================== -->
+  <section id="screen-setup" class="screen">
+    <header class="setup-header">
+      <button id="btn-setup-back" class="icon-btn" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button>
+      <h2>Nouvelle partie</h2>
+      <span class="header-spacer"></span>
+    </header>
+
+    <div class="setup-scroll">
+      <h3 class="setup-label">Mode de jeu</h3>
+      <div id="mode-list" class="mode-list"></div>
+
+      <h3 class="setup-label">Options de la variante</h3>
+      <div id="variant-options" class="variant-options"></div>
+
+      <h3 class="setup-label">Joueurs</h3>
+      <div id="player-list" class="player-list"></div>
+
+      <h3 class="setup-label">Fin de partie</h3>
+      <div id="end-rule-list" class="seg">
+        <button data-end-rule="all" class="active">Classique (tous)</button>
+        <button data-end-rule="two">2 arrivés (perdant au %)</button>
+      </div>
+
+      <h3 class="setup-label">Difficulté des robots</h3>
+      <div id="level-list" class="seg">
+        <button data-level="easy">Facile</button>
+        <button data-level="normal" class="active">Normal</button>
+        <button data-level="hard">Expert</button>
+      </div>
+
+      <h3 class="setup-label">Sons mèmes algériens 🇩🇿</h3>
+      <div id="meme-mode-setup" class="seg">
+        <button data-meme-mode="off">Aucun</button>
+        <button data-meme-mode="clean" class="active">Famille</button>
+        <button data-meme-mode="spicy">Entre potes</button>
+      </div>
+      <details id="meme-picker-details" class="meme-picker">
+        <summary>Choisir les mèmes un par un</summary>
+        <div id="meme-picker-list" class="meme-picker-list"></div>
+      </details>
+
+      <button id="btn-start" class="btn btn-primary btn-xl btn-3d btn-start">Lancer la partie</button>
+    </div>
+  </section>
+
+  <!-- ==================== JEU ==================== -->
+  <section id="screen-game" class="screen">
+    <!-- Progression en direct (% par joueur) -->
+    <div id="progress-strip" class="progress-strip" aria-live="polite"></div>
+
+    <!-- Bandeau haut -->
+    <header id="hud" class="hud">
+      <button id="btn-pause" class="icon-btn" aria-label="Menu">☰</button>
+      <div class="hud-center">
+        <div id="turn-chip" class="turn-chip">
+          <span id="turn-dot" class="dot"></span>
+          <span id="turn-name">—</span>
+        </div>
+        <div id="player-strip" class="player-strip"></div>
+        <div id="timer-bar" class="timer-bar hidden"><div id="timer-fill"></div></div>
+        <div id="hint" class="hint"></div>
+      </div>
+      <button id="btn-rotate" class="icon-btn" aria-label="Pivoter la vue">⟳</button>
+    </header>
+    <!-- Bandeau bas : énergie + pouvoirs -->
+    <footer id="powers" class="powers">
+      <span id="energy-status" aria-live="polite"></span>
+      <small class="power-help">Après le dé, avant le pion : Bouclier 1⚡ protège un pion · Boost 2⚡ ajoute 2 cases · Relance 2⚡ change le dé. +1⚡ par capture ou case énergie, maximum 3.</small>
+      <div id="prediction-panel" class="prediction-panel hidden">
+        <strong>Mise risquée · un pion est déjà arrivé</strong>
+        <span>Devine le dé : tu retournes un pion adverse à sa base. Erreur : un de tes pions arrivés repart à sa base.</span>
+        <div class="prediction-values">${[1,2,3,4,5,6].map(n => `<button type="button" data-predict="${n}">${n}</button>`).join('')}</div>
+        <button id="prediction-skip" type="button">Lancer sans miser</button>
+      </div>
+      <div class="energy-box">
+        <span class="energy-icon">⚡</span>
+        <div id="energy-pips" class="energy-pips">
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+        </div>
+      </div>
+      <div class="power-row">
+        <button id="pw-shield" class="power-btn" data-power="shield">
+          <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
+          <span class="pw-name">Bouclier</span>
+          <span class="pw-cost"><i>⚡</i>1</span>
+        </button>
+        <button id="pw-boost" class="power-btn" data-power="boost">
+          <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3c4.5 0 7 2.5 7 7l-7 7-6-1-1-6 7-7Z"/><circle cx="15" cy="8" r="1.5"/><path d="m7 14-3 3m5 1-2 2"/></svg></span>
+          <span class="pw-name">Boost</span>
+          <span class="pw-cost"><i>⚡</i>2</span>
+        </button>
+        <button id="pw-reroll" class="power-btn" data-power="reroll">
+          <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg></span>
+          <span class="pw-name">Relance</span>
+          <span class="pw-cost"><i>⚡</i>2</span>
+        </button>
+      </div>
+      <button id="btn-cancel-power" class="btn btn-ghost btn-cancel hidden">Annuler</button>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </section>
+
+  <!-- ==================== MODALES ==================== -->
+  <div id="modal-pause" class="modal">
+    <div class="sheet">
+      <h2>Pause</h2>
+      <div class="btn-stack">
+        <button id="btn-resume" class="btn btn-primary">Reprendre</button>
+        <button id="btn-restart" class="btn">Recommencer</button>
+        <button id="btn-quit" class="btn btn-ghost">Quitter la partie</button>
+      </div>
+      <h3 class="sheet-label">Options</h3>
+      <div class="opt-rows">
+        <label class="opt-row"><span>Sons</span><input type="checkbox" id="opt-sfx" /></label>
+        <label class="opt-row"><span>Vibrations</span><input type="checkbox" id="opt-haptics" /></label>
+        <label class="opt-row"><span>Animations rapides</span><input type="checkbox" id="opt-speed" /></label>
+      </div>
+      <h3 class="sheet-label">Mèmes algériens 🇩🇿</h3>
+      <div class="sound-customizer">
+        <p class="sound-customizer-title">Sons par événement</p>
+        <div id="sound-event-list"></div>
+        <p class="sound-note">Choisissez un son, laissez le choix aléatoire ou coupez seulement cette voix.</p>
+      </div>
+      <div id="meme-mode-pause" class="seg">
+        <button data-meme-mode="off">Aucun</button>
+        <button data-meme-mode="clean">Famille</button>
+        <button data-meme-mode="spicy">Entre potes</button>
+      </div>
+      <h3 class="sheet-label">Thème</h3>
+      <div id="skin-list" class="seg seg-skins"></div>
+    </div>
+  </div>
+
+  <div id="modal-rules" class="modal">
+    <div class="sheet sheet-rules">
+      <h2>Comment jouer</h2>
+      <div class="rules-body">
+        <h3>Le but</h3>
+        <p>Rentrez vos 4 pions (2 en Rush ou Sprint) dans le centre avant les autres. Glissez le dé pour choisir la direction et la force du lancer, ou touchez-le pour un lancer simple. S'il n'y a qu'une option, le pion avance automatiquement ; sinon, touchez le pion à déplacer.</p>
+        <h3>Les bases</h3>
+        <p><strong>Classique :</strong> sortie uniquement sur 6, arrivée au centre avec le compte exact, trois 6 consécutifs font perdre le tour. Aucun pouvoir ni énergie. Dans les variantes, les options choisies avant la partie s'appliquent.</p>
+        <p>★ Les cases étoile et les cases de départ sont <strong>sûres</strong> : impossible d'y être capturé. Une capture renvoie le pion adverse au nid et offre un lancer bonus.</p>
+        <h3>⚡ Énergie (max 3)</h3>
+        <p>Vous en gagnez en capturant un adversaire ou en terminant un déplacement sur une case ⚡.</p>
+        <div class="power-doc">
+          <p><strong>🛡️ Bouclier (⚡1)</strong> — protège un pion contre la prochaine capture, jusqu'à votre prochain tour.</p>
+          <p><strong>🚀 Boost (⚡2)</strong> — ajoute 2 cases au résultat du dé.</p>
+          <p><strong>🎲 Relance (⚡2)</strong> — relance le dé et garde le nouveau résultat.</p>
+        </div>
+        <p>Utilisez un pouvoir après le lancer, avant de toucher votre pion. Le Bouclier demande ensuite de sélectionner un pion sur la piste ; il bloque une capture et expire au début de votre prochain tour. Le Boost ajoute 2 au déplacement, mais ne permet pas de sortir un pion de sa base. La Relance remplace le résultat. Un seul pouvoir par tour, y compris ses lancers bonus.</p>
+        <h3>Coups de pouce</h3>
+        <p>Sortie avec un 1 ou un 6 · sortie garantie après 3 tours bloqué · 1 ⚡ offert si un adversaire rentre son 2ᵉ pion alors que vous en avez 0 · 3 six d'affilée = tour perdu.</p>
+        <h3>Les 4 modes</h3>
+        <p><strong>Classique</strong> — les règles d'origine, sans pouvoirs.<br />
+        <strong>Sprint</strong> — 2 pions, règles classiques.<br />
+        <strong>Tactique</strong> — sortie sur 6, énergie et pouvoirs.<br />
+        <strong>Shift</strong> — 4 pions, énergie et pouvoirs.<br />
+        <strong>Rush</strong> — 2 pions, parties express.<br />
+        <strong>Duo 2 vs 2</strong> — Rouge+Jaune contre Vert+Bleu, on protège aussi son coéquipier. Les variantes permettent d'activer ou de désactiver les bonus avant la partie.</p>
+      </div>
+      <button id="btn-rules-close" class="btn btn-primary">C'est compris !</button>
+    </div>
+  </div>
+
+  <div id="modal-stats" class="modal">
+    <div class="sheet">
+      <h2>Statistiques</h2>
+      <div id="stats-body" class="stats-body"></div>
+      <div class="btn-stack">
+        <button id="btn-stats-reset" class="btn btn-ghost">Réinitialiser</button>
+        <button id="btn-stats-close" class="btn btn-primary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-end" class="modal">
+    <div class="sheet sheet-end">
+      <h2 id="end-title">Victoire !</h2>
+      <div id="end-ranks" class="end-ranks"></div>
+      <div class="btn-stack">
+        <button id="btn-rematch" class="btn btn-primary">Rejouer</button>
+        <button id="btn-end-menu" class="btn btn-ghost">Menu principal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-update" class="modal">
+    <div class="sheet">
+      <h2>Mise à jour intégrée</h2>
+      <p id="update-version" class="update-meta">Version locale : —</p>
+      <label class="update-field">
+        <span>Adresse du serveur de mise à jour (Wi-Fi ou HTTPS)</span>
+        <input id="update-url" type="url" placeholder="http://192.168.1.10:5174" />
+      </label>
+      <p id="update-status" class="update-status">Appuyez sur « Vérifier & installer » pour mettre à jour l'app sans retélécharger l'APK.</p>
+      <div class="btn-stack">
+        <button id="btn-update-check" class="btn btn-primary">Vérifier & installer</button>
+        <button id="btn-update-close" class="btn btn-ghost">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-player-sounds" class="modal">
+    <div class="sheet">
+      <h2 id="ps-title">Sons du joueur</h2>
+      <div id="ps-color-tabs" class="ps-tabs"></div>
+      <div id="ps-event-list" class="ps-event-list"></div>
+      <div class="btn-stack" style="margin-top:14px">
+        <button id="btn-ps-close" class="btn btn-primary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
