@@ -591,9 +591,9 @@ export class AudioFX {
         // Variation légère par case pour garder un rythme naturel sans monter en gamme.
         const idx = Math.max(0, Math.min(7, opt.index ?? 0));
         const jitter = 0.97 + (idx % 3) * 0.025;
-        this.noise({ dur: 0.009, gain: 0.055, freq: 1450 + (idx % 2) * 120, q: 2.6 });
-        this.tone({ freq: 285 * jitter, freqEnd: 165 * jitter, type: 'sine', dur: 0.037, gain: 0.13, attack: 0.001 });
-        this.tone({ freq: 690 * jitter, freqEnd: 440 * jitter, type: 'triangle', dur: 0.019, gain: 0.035, when: 0.003, attack: 0.001 });
+        this.noise({ dur: 0.012, gain: 0.045, freq: 1250 + (idx % 2) * 80, q: 1.8 });
+        this.tone({ freq: 330 * jitter, freqEnd: 210 * jitter, type: 'sine', dur: 0.045, gain: 0.12, attack: 0.002 });
+        this.tone({ freq: 780 * jitter, freqEnd: 620 * jitter, type: 'sine', dur: 0.022, gain: 0.025, when: 0.002, attack: 0.002 });
         break;
       }
       case 'exit':

@@ -10,7 +10,7 @@ import { SKINS } from './skins.js';
 import { cellOf, YARD_ORIGIN, COLORS, POS_YARD, POS_HOME } from './board.js';
 
 const TOP = 0;
-const PAWN_SCALE = 1.34;
+const PAWN_SCALE = 1.2;
 const HOME_SCALE = 0.35;
 const FRAME_HALF = 60;
 export const AERIAL_EL = THREE.MathUtils.degToRad(82.5);
@@ -353,7 +353,7 @@ export class LudoScene {
   }
 
   _initDie() {
-    this.dieSize = 1.84;
+    this.dieSize = 1.62;
     this.dieGeo = new RoundedBoxGeometry(this.dieSize, this.dieSize, this.dieSize, 7, this.dieSize * 0.17);
     this.dieBumpMaps = [3, 4, 1, 6, 2, 5].map((face) => {
       const tex = new THREE.CanvasTexture(TX.makeDieBumpMap(face));
@@ -1131,7 +1131,6 @@ export class LudoScene {
         const start = v.group.position.clone();
         const dx = dest.x - start.x;
         const dz = dest.z - start.z;
-        this.onStep?.(stepIdx, s.pos);
         await this.tween({
           duration: s.ms,
           ease: easeInOut,
@@ -1147,6 +1146,7 @@ export class LudoScene {
         if (epoch !== this.epoch) return;
         v.group.position.copy(dest);
         v.group.position.y = TOP;
+        this.onStep?.(stepIdx, s.pos);
         v.group.rotation.x = v.group.rotation.z = 0;
       });
     });
@@ -1289,8 +1289,8 @@ export class LudoScene {
     const cos = Math.cos(az);
     const sin = Math.sin(az);
     const pts = this._fitPoints ?? (this._fitPoints = Array.from({ length: 8 }, () => new THREE.Vector3()));
-    // Cadrage bord à bord maximal sur téléphone ET tablette
-    const E = Math.min(w, h) <= 1100 ? 7.43 : 7.48;
+    // Full board bounds, with a small proportional margin on every display.
+    const E = 7.58;
     const corners = [
       [-E, -E],
       [E, -E],
@@ -1301,7 +1301,7 @@ export class LudoScene {
       [0, E],
       [-E, 0],
     ];
-    corners.forEach(([x, z], i) => pts[i].set(x * cos + z * sin, TOP, -x * sin + z * cos));
+    corners.forEach(([x, z], i) => pts[i].set(x, TOP, z));
 
     let dist = this.fitDist;
     const v = this._v;
