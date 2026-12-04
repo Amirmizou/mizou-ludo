@@ -148,40 +148,48 @@
       </div>
       <button id="btn-rotate" class="icon-btn" aria-label="Pivoter la vue">⟳</button>
     </header>
-    <!-- Bandeau bas : énergie + pouvoirs -->
+    <!-- Dock tactique compact en bas : énergie + 3 jetons pouvoir sans masquer le plateau -->
     <footer id="powers" class="powers">
-      <span id="energy-status" aria-live="polite"></span>
-      <small class="power-help">Après le dé, avant le pion : Bouclier 1⚡ protège un pion · Boost 2⚡ ajoute 2 cases · Relance 2⚡ change le dé. +1⚡ par capture ou case énergie, maximum 3.</small>
       <div id="prediction-panel" class="prediction-panel hidden">
-        <strong>Mise risquée · un pion est déjà arrivé</strong>
-        <span>Devine le dé : tu retournes un pion adverse à sa base. Erreur : un de tes pions arrivés repart à sa base.</span>
-        <div class="prediction-values">${[1,2,3,4,5,6].map(n => `<button type="button" data-predict="${n}">${n}</button>`).join('')}</div>
+        <strong>Mise risquée</strong>
+        <span>Devine le dé pour renvoyer un pion adverse !</span>
+        <div class="prediction-values">
+          <button type="button" data-predict="1">1</button>
+          <button type="button" data-predict="2">2</button>
+          <button type="button" data-predict="3">3</button>
+          <button type="button" data-predict="4">4</button>
+          <button type="button" data-predict="5">5</button>
+          <button type="button" data-predict="6">6</button>
+        </div>
         <button id="prediction-skip" type="button">Lancer sans miser</button>
       </div>
-      <div class="energy-box">
-        <span class="energy-icon">⚡</span>
-        <div id="energy-pips" class="energy-pips">
-          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+      <div class="tactic-dock">
+        <div class="energy-box" aria-label="Énergie">
+          <span class="energy-icon">⚡</span>
+          <div id="energy-pips" class="energy-pips">
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </div>
+          <span id="energy-status" class="sr-only" aria-live="polite"></span>
         </div>
+        <div class="power-row">
+          <button id="pw-shield" class="power-btn" data-power="shield" title="Bouclier (1⚡) : protège un pion">
+            <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
+            <span class="pw-name">Bouclier</span>
+            <span class="pw-cost">1</span>
+          </button>
+          <button id="pw-boost" class="power-btn" data-power="boost" title="Boost (2⚡) : +2 cases au dé">
+            <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3c4.5 0 7 2.5 7 7l-7 7-6-1-1-6 7-7Z"/><circle cx="15" cy="8" r="1.5"/><path d="m7 14-3 3m5 1-2 2"/></svg></span>
+            <span class="pw-name">+2</span>
+            <span class="pw-cost">2</span>
+          </button>
+          <button id="pw-reroll" class="power-btn" data-power="reroll" title="Relance (2⚡) : relance le dé">
+            <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg></span>
+            <span class="pw-name">Relance</span>
+            <span class="pw-cost">2</span>
+          </button>
+        </div>
+        <button id="btn-cancel-power" class="btn-cancel-pill hidden" aria-label="Annuler le pouvoir">✕</button>
       </div>
-      <div class="power-row">
-        <button id="pw-shield" class="power-btn" data-power="shield">
-          <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
-          <span class="pw-name">Bouclier</span>
-          <span class="pw-cost"><i>⚡</i>1</span>
-        </button>
-        <button id="pw-boost" class="power-btn" data-power="boost">
-          <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3c4.5 0 7 2.5 7 7l-7 7-6-1-1-6 7-7Z"/><circle cx="15" cy="8" r="1.5"/><path d="m7 14-3 3m5 1-2 2"/></svg></span>
-          <span class="pw-name">Boost</span>
-          <span class="pw-cost"><i>⚡</i>2</span>
-        </button>
-        <button id="pw-reroll" class="power-btn" data-power="reroll">
-          <span class="pw-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg></span>
-          <span class="pw-name">Relance</span>
-          <span class="pw-cost"><i>⚡</i>2</span>
-        </button>
-      </div>
-      <button id="btn-cancel-power" class="btn btn-ghost btn-cancel hidden">Annuler</button>
     </footer>
 
     <!-- Toast -->

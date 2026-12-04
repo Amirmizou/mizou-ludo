@@ -913,20 +913,172 @@ body[data-skin='midnight'] .meme-prev {
 
 #screen-game { pointer-events: none; }
 #screen-game #powers {
-  position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
-  left: 50%; right: auto; transform: translateX(-50%);
-  width: min(430px, 96vw); padding: 10px; border-radius: 16px;
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-  background: rgba(18,29,42,0.94);
+  position: fixed;
+  bottom: calc(var(--safe-b) + 10px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: auto;
+  max-width: calc(100vw - 64px);
+  padding: 0;
+  background: none;
+  pointer-events: none;
+  z-index: 16;
 }
 #screen-game #powers.hidden { display: none; }
-#energy-status { width: 100%; text-align: center; font-size: 13px; font-weight: 700; }
-.power-help { width: 100%; font-size: 11px; line-height: 1.35; color: #d7dfec; }
-.prediction-panel { position: fixed; z-index: 20; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: min(340px,92vw); padding: 18px; display: grid; gap: 10px; text-align: center; color: #fff; background: #172538; border: 1px solid #8091a7; border-radius: 16px; }
+.tactic-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(252, 248, 240, 0.92);
+  border: 1.5px solid rgba(42, 26, 12, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+  transition: opacity 0.2s, transform 0.2s;
+}
+#screen-game #powers.idle .tactic-dock {
+  opacity: 0.72;
+  transform: scale(0.95);
+}
+body[data-skin='midnight'] .tactic-dock {
+  background: rgba(22, 28, 44, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+#screen-game #powers .energy-box {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0 4px 0 6px;
+  gap: 5px;
+}
+#screen-game #powers .energy-icon { font-size: 13px; }
+#screen-game #powers .energy-pips { gap: 4px; }
+#screen-game #powers .energy-pips .pip {
+  width: 8px;
+  height: 8px;
+  background: rgba(42, 26, 12, 0.18);
+  box-shadow: none;
+}
+body[data-skin='midnight'] #screen-game #powers .energy-pips .pip {
+  background: rgba(255, 255, 255, 0.2);
+}
+#screen-game #powers .energy-pips .pip.on {
+  background: #f59f00;
+  box-shadow: 0 0 8px rgba(245, 159, 0, 0.8);
+}
+#screen-game #powers .power-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+}
+#screen-game #powers .power-btn {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f2eadb;
+  border: 1.5px solid rgba(42, 26, 12, 0.16);
+  color: #1f242b;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body[data-skin='midnight'] #screen-game #powers .power-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4f7ff;
+}
+#screen-game #powers .power-btn:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--actor-col, #f59f00);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--actor-col, #f59f00) 32%, transparent);
+}
+body[data-skin='midnight'] #screen-game #powers .power-btn:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+#screen-game #powers .power-btn.armed {
+  background: #fff3d6;
+  border-color: #f59f00;
+}
+#screen-game #powers .pw-ico {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+#screen-game #powers .pw-ico svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#screen-game #powers .pw-name { font-size: 11.5px; font-weight: 800; }
+#screen-game #powers .pw-cost {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #b45309;
+  background: rgba(245, 159, 0, 0.18);
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+body[data-skin='midnight'] #screen-game #powers .pw-cost {
+  color: #ffd166;
+}
+.btn-cancel-pill {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(224, 53, 50, 0.45);
+  background: #ffe3e3;
+  color: #b91c1c;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.prog-energy {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+}
+.prog-energy b {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(42, 26, 12, 0.18);
+  display: inline-block;
+}
+.prog-energy b.on {
+  background: #f59f00;
+  box-shadow: 0 0 4px rgba(245, 159, 0, 0.85);
+}
+body[data-skin='midnight'] .prog-energy b { background: rgba(255, 255, 255, 0.22); }
+body[data-skin='midnight'] .prog-energy b.on { background: #ffd166; }
+.prediction-panel { position: fixed; z-index: 20; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: min(340px,92vw); padding: 18px; display: grid; gap: 10px; text-align: center; color: #fff; background: #1e1b18; border: 1px solid rgba(255,255,255,0.22); border-radius: 18px; pointer-events: auto; box-shadow: 0 18px 48px rgba(0,0,0,0.45); }
 .prediction-panel.hidden { display: none; }
-.prediction-panel span { font-size: 13px; line-height: 1.4; }
+.prediction-panel span { font-size: 13px; line-height: 1.4; color: var(--text-dim); }
 .prediction-values { display: flex; justify-content: center; gap: 7px; }
-.prediction-values button, #prediction-skip { border: 1px solid #aeb8c5; border-radius: 9px; padding: 9px 13px; background: #f4f1e8; color: #182433; font-weight: 800; }
+.prediction-values button, #prediction-skip { border: 1px solid #d5c9b4; border-radius: 10px; padding: 9px 13px; background: #f8f3e8; color: #182433; font-weight: 800; cursor: pointer; }
 #modal-pause #powers { position: static; padding: 16px 0 0; width: 100%; background: none; }
 #screen-game .hud-center, #screen-game #btn-rotate, #screen-game .toast { display: none !important; }
 .in-game #floats { display: none; }

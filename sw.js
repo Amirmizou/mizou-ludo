@@ -1,5 +1,5 @@
 /* Mizou Ludo — réseau d'abord, cache de secours (hors ligne). */
-const VERSION = 'mizou-ludo-v16';
+const VERSION = 'mizou-ludo-v17';
 const CORE = [
   './',
   'index.html',

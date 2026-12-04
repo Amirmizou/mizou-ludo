@@ -1010,7 +1010,7 @@ function updateHUD() {
   $('#turn-name').textContent = actor.name;
   $('#turn-chip').style.borderColor = `${skin.colors[actor.color].base}66`;
 
-  // Progression en direct, placée dans la zone de chaque joueur.
+  // Progression et énergie ⚡ en direct, placées dans la zone de chaque joueur.
   const progStrip = $('#progress-strip');
   if (progStrip) {
     progStrip.innerHTML = g.order
@@ -1019,13 +1019,17 @@ function updateHUD() {
         const pct = g.progressOf(c);
         const col = skin.colors[c].base;
         const done = p.rank > 0 ? ` #${p.rank}` : '';
+        const energyDots = g.rules.powers
+          ? `<span class="prog-energy" aria-label="${p.energy} énergie">${Array.from({ length: 3 }, (_, i) => `<b class="${i < p.energy ? 'on' : ''}"></b>`).join('')}</span>`
+          : '';
         return `<span class="prog-pill${c === actor.color ? ' active' : ''}" data-player-color="${c}" style="--pcol:${col}">
           <i class="prog-dot"></i>
-          <span class="prog-pct">${pct}%${done}</span>
+          <span class="prog-pct">${pct}%${done}</span>${energyDots}
         </span>`;
       })
       .join('');
   }
+  $('#powers')?.style.setProperty('--actor-col', skin.colors[actor.color].base);
 
   $('#player-strip').innerHTML = g.order
     .map((c) => {
@@ -1069,9 +1073,13 @@ function updatePowerBar() {
   const bBoost = $('#pw-boost');
   const bReroll = $('#pw-reroll');
   bShield.classList.toggle('armed', busyPower);
-  bShield.disabled = !(humanTurn && !busyPower && g.canUsePower('shield'));
-  bBoost.disabled = !(humanTurn && !busyPower && g.canUsePower('boost'));
-  bReroll.disabled = !(humanTurn && !busyPower && g.canUsePower('reroll'));
+  const canShield = humanTurn && !busyPower && g.canUsePower('shield');
+  const canBoost = humanTurn && !busyPower && g.canUsePower('boost');
+  const canReroll = humanTurn && !busyPower && g.canUsePower('reroll');
+  bShield.disabled = !canShield;
+  bBoost.disabled = !canBoost;
+  bReroll.disabled = !canReroll;
+  $('#powers')?.classList.toggle('idle', !(canShield || canBoost || canReroll || busyPower));
 }
 
 /* -------------------------------------------------------------------- */

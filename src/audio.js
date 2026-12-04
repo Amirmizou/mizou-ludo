@@ -40,7 +40,7 @@ export const MEME_BANKS = Object.freeze({
   exit: Object.freeze({ clips: ['okhroj', 'l3ab', 'khouya_moussa'], gain: 0.92, maxDur: 2.1, priority: 1 }),
   capture: Object.freeze({ clips: ['qiw', 'cheh', 'dhk', 'dz_rigole', 'darba_zit', 'qabda_bo3bo3'], gain: 1.0, maxDur: 2.5, priority: 3 }),
   block: Object.freeze({ clips: ['chakdir', 'malou', 'arrete_mentir'], gain: 0.95, maxDur: 2.2, priority: 2 }),
-  shield: Object.freeze({ clips: ['arrete_mentir', 'la3nat_amoun', 'khouya_moussa'], gain: 0.88, maxDur: 2.2, priority: 1 }),
+  shield: Object.freeze({ clips: ['chakdir', 'arrete_mentir', 'la3nat_amoun', 'khouya_moussa'], gain: 0.88, maxDur: 2.2, priority: 1 }),
   boost: Object.freeze({ clips: ['ahrob_tahar', 'dj_rafik'], gain: 0.94, maxDur: 2.3, priority: 2 }),
   reroll: Object.freeze({ clips: ['shbik', 'jeddi'], gain: 0.9, maxDur: 2.1, priority: 1 }),
   six: Object.freeze({ clips: ['dhk', 'dz_rigole', 'l3ab', 'dj_rafik'], gain: 0.88, maxDur: 2.0, priority: 1 }),
